@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FabFlow: Shop Floor Job Scheduler for a Small Fab Shop</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">&#9638;</span>
+      <div>
+        <strong>FabFlow</strong>
+        <small>Shop floor job scheduler</small>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-view="board">Job Board</button>
+      <button class="nav-btn" data-view="timeline">Timeline &amp; Capacity</button>
+      <button class="nav-btn" data-view="attention">Needs Attention <span class="badge" id="attentionBadge"></span></button>
+      <button class="nav-btn" data-view="jobs">All Jobs</button>
+    </nav>
+    <div class="side-foot">
+      <p>Demo data lives in your browser (localStorage). Nothing is sent anywhere. Use Export / Import to move data between machines.</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1 id="viewTitle">Job Board</h1>
+      <div class="top-actions">
+        <button id="addJobBtn" type="button" class="primary">+ Add job</button>
+        <button id="exportCsvBtn" type="button">Export jobs CSV</button>
+        <button id="exportJsonBtn" type="button">Export JSON</button>
+        <button id="importJsonBtn" type="button">Import JSON</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <button id="resetBtn" type="button" class="danger">Reset demo data</button>
+      </div>
+    </header>
+
+    <!-- BOARD -->
+    <section id="view-board" class="view active">
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Active jobs</span><span class="stat-value" id="statActive">–</span></div>
+        <div class="stat"><span class="stat-label">Hours of work remaining</span><span class="stat-value" id="statHours">–</span></div>
+        <div class="stat warn"><span class="stat-label">At risk</span><span class="stat-value" id="statRisk">–</span></div>
+        <div class="stat danger-stat"><span class="stat-label">Late</span><span class="stat-value" id="statLate">–</span></div>
+      </div>
+      <p class="hint" id="boardHint">Use the arrows on a card to move it to the next stage or reorder it within its column. Click a card to open it.</p>
+      <div class="board" id="board"></div>
+    </section>
+
+    <!-- TIMELINE -->
+    <section id="view-timeline" class="view">
+      <div class="card">
+        <h2>Next 10 working days</h2>
+        <p id="capacitySummary" class="grow"></p>
+        <div class="toolbar">
+          <label for="capacityInput">Shop capacity (hours per day)</label>
+          <input type="number" id="capacityInput" min="1" max="24" step="0.5" value="8">
+          <span class="hint">Jobs are scheduled in due date order, earliest first. Change capacity and the schedule recomputes.</span>
+        </div>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </section>
+
+    <!-- ATTENTION -->
+    <section id="view-attention" class="view">
+      <div class="card">
+        <h2>Late jobs</h2>
+        <p class="hint">Due date has passed and the job is not delivered.</p>
+        <ul class="attention" id="lateList"></ul>
+      </div>
+      <div class="card">
+        <h2>At-risk jobs</h2>
+        <p class="hint">Projected to finish after the due date, or due within 2 days with work not yet started.</p>
+        <ul class="attention" id="riskList"></ul>
+      </div>
+    </section>
+
+    <!-- ALL JOBS -->
+    <section id="view-jobs" class="view">
+      <div class="toolbar">
+        <input type="search" id="searchInput" placeholder="Search job, customer, PO, or part…" aria-label="Search jobs">
+        <select id="statusFilter" aria-label="Filter by status">
+          <option value="all">All statuses</option>
+          <option value="queued">Queued</option>
+          <option value="cutting">Cutting</option>
+          <option value="bending">Bending</option>
+          <option value="finishing">Finishing</option>
+          <option value="ready">Ready to deliver</option>
+          <option value="delivered">Delivered</option>
+        </select>
+        <select id="flagFilter" aria-label="Filter by flag">
+          <option value="all">All flags</option>
+          <option value="late">Late</option>
+          <option value="at-risk">At risk</option>
+          <option value="on-track">On track</option>
+        </select>
+      </div>
+      <div class="card table-wrap">
+        <table class="table" id="jobsTable">
+          <thead>
+            <tr><th>Job</th><th>Customer</th><th>PO</th><th>Part</th><th class="num">Qty</th><th>Due</th><th>Status</th><th>Flag</th><th class="num">Hours left</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="jobsBody"></tbody>
+        </table>
+        <p class="hint" id="jobsEmpty" hidden>No jobs match the filters.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modalBackdrop" class="modal-backdrop hidden">
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
