@@ -6,7 +6,7 @@ A visual job board for a one-person sheet metal shop: jobs move through cutting,
 
 Try it here: https://ohbham.github.io/job-scheduler/
 
-The demo runs entirely in your browser with sample data. Nothing is uploaded anywhere. GitHub Pages is not enabled on the repository yet, so the link will go live once Pages is turned on.
+The demo runs entirely in your browser with sample data. Nothing is uploaded anywhere.
 
 ## Why I built this
 
@@ -40,7 +40,7 @@ All data stays in your browser (localStorage). Add, edit, move, or delete jobs f
 
 ## Screenshots
 
-Screenshots are coming once the live demo is up.
+![FabFlow job board](screenshots/fabflow-board.png)
 
 ## Sample data
 

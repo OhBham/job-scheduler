@@ -168,7 +168,7 @@ tr.clickable { cursor: pointer; }
 /* ---------- Kanban board ---------- */
 .board {
   display: grid;
-  grid-template-columns: repeat(6, minmax(190px, 1fr));
+  grid-template-columns: repeat(6, minmax(175px, 1fr));
   gap: 12px;
   align-items: start;
   overflow-x: auto;
@@ -207,7 +207,7 @@ tr.clickable { cursor: pointer; }
 .progress > span { display: block; height: 100%; background: var(--accent); }
 .progress.late > span { background: var(--red); }
 .progress.risk > span { background: var(--amber); }
-.card-actions { display: flex; gap: 4px; margin-top: 8px; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
 .card-actions button { padding: 2px 8px; font-size: 12.5px; white-space: nowrap; }
 .col-empty { font-size: 13px; color: var(--muted); padding: 8px 4px; }
 

@@ -94,8 +94,10 @@ var memoryFallback = null;
 function normalizeDb(parsed) {
   if (!parsed || !Array.isArray(parsed.jobs)) return null;
   var jobs = [];
+  var seenIds = {};
   parsed.jobs.forEach(function (j) {
     if (!j || typeof j.id !== 'string' || typeof j.jobNo !== 'string') return;
+    if (seenIds[j.id]) return; /* duplicate id: keep the first, later ones are unreachable */
     if (STATUSES.indexOf(j.status) < 0) return;
     if (typeof j.dueDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(j.dueDate)) return;
     var ops = [];
@@ -108,6 +110,7 @@ function normalizeDb(parsed) {
       });
     }
     if (!ops.length) return;
+    seenIds[j.id] = true;
     jobs.push({
       id: j.id,
       jobNo: j.jobNo,
@@ -126,7 +129,7 @@ function normalizeDb(parsed) {
   if (!jobs.length) return null;
   var cap = 8;
   if (parsed.settings && isFinite(Number(parsed.settings.capacityHoursPerDay)) && Number(parsed.settings.capacityHoursPerDay) >= 1) {
-    cap = Number(parsed.settings.capacityHoursPerDay);
+    cap = Math.min(24, Number(parsed.settings.capacityHoursPerDay)); /* same 1-24 range the capacity input enforces */
   }
   return { settings: { capacityHoursPerDay: cap }, jobs: jobs };
 }
@@ -213,8 +216,10 @@ function currentOp(job) {
   if (job.status === 'delivered') return null;
   var from = STAGE_OP_INDEX[job.status];
   var next = null;
+  var best = Infinity;
   job.ops.forEach(function (o) {
-    if (!next && opIndex(o.key) >= from) next = o;
+    var idx = opIndex(o.key);
+    if (idx >= from && idx < best) { best = idx; next = o; }
   });
   return next;
 }
@@ -424,6 +429,10 @@ function flagPill(flag) {
   if (flag === 'at-risk') return '<span class="pill low">At risk</span>';
   if (flag === 'done') return '<span class="pill ok">Delivered</span>';
   return '<span class="pill info">On track</span>';
+}
+
+function flagLabel(flag) {
+  return { late: 'Late', 'at-risk': 'At risk', done: 'Delivered', 'on-track': 'On track' }[flag] || flag;
 }
 
 function statusPill(status) {
@@ -699,7 +708,7 @@ function exportCsv() {
     var cur = currentOp(j);
     lines.push([
       j.jobNo, j.customer, j.po, j.part, j.material, j.qty, j.dueDate,
-      STATUS_LABELS[j.status], f, fmtHours(remainingHours(j)), cur ? opLabel(cur.key) : '', j.notes
+      STATUS_LABELS[j.status], flagLabel(f), fmtHours(remainingHours(j)), cur ? opLabel(cur.key) : '', j.notes
     ].map(csvCell).join(','));
   });
   download('fabflow-jobs.csv', lines.join('\n'), 'text/csv;charset=utf-8');
@@ -717,6 +726,7 @@ function importJsonFile(file) {
       if (!parsed) throw new Error('bad file');
       db = parsed;
       saveDb(db);
+      $('capacityInput').value = String(db.settings.capacityHoursPerDay);
       renderAll();
     } catch (e) {
       window.alert('That file could not be imported. It does not look like FabFlow data.');
